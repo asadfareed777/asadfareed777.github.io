@@ -22,3 +22,10 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/images/pma/
+    - assets/images/projects/larchpurse/
+    - assets/images/projects/cobaltdusk/
+    - assets/images/projects/tiffinwing/
+    - assets/images/projects/chahalqadmi/
+    - assets/images/projects/balmwing/
+    - assets/images/projects/trolleywren/

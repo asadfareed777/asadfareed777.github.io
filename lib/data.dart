@@ -244,24 +244,6 @@ class Project {
 
 const projects = <Project>[
   Project(
-    title: 'Punjab Masstransit Authority',
-    org: 'Punjab Information Technology Board',
-    period: 'Apr 2022 – Present',
-    featured: true,
-    overview:
-        'Real-time public transport information app for Punjab (Transit Punjab).',
-    features: [
-      'Live arrival and departure updates',
-      'AFC integration',
-      'Network maps and journey planning',
-      'Disruption alerts and schedule changes',
-      'Offline-first support',
-    ],
-    tags: ['AFC', 'MVVM', 'Clean Architecture', 'Offline-First'],
-    playStore:
-        'https://play.google.com/store/apps/details?id=pk.pitb.punjab.masstransit.punjab_masstransit_authority',
-  ),
-  Project(
     title: 'Saaf Punjab — Facial Attendance',
     org: 'Punjab Information Technology Board',
     period: 'Jan 2023 – Mar 2023',
@@ -350,6 +332,307 @@ const projects = <Project>[
     ],
     tags: ['Android', 'Location Services'],
     playStore: 'https://play.google.com/store/apps/details?id=com.asad.fareed',
+  ),
+];
+
+// ── Flagship: Punjab Masstransit Authority (shown full width, first) ───────
+class TransitLine {
+  final String name;
+  final String note;
+  final Color color;
+  const TransitLine(this.name, this.note, this.color);
+}
+
+class Subsystem {
+  final IconData icon;
+  final String title;
+  final List<String> points;
+  const Subsystem(this.icon, this.title, this.points);
+}
+
+class Flagship {
+  final String title;
+  final String org;
+  final String period;
+  final String overview;
+  final String banner; // original ecosystem graphic
+  final String logo; // optional: drop the official PITB logo here
+  final List<String> photos; // optional extra images for the gallery
+  final List<Stat> stats;
+  final List<TransitLine> lines;
+  final List<String> fleet;
+  final List<String> payments;
+  final List<Subsystem> subsystems;
+  final List<String> tags;
+  final String playStore;
+  const Flagship({
+    required this.title,
+    required this.org,
+    required this.period,
+    required this.overview,
+    required this.banner,
+    required this.logo,
+    required this.photos,
+    required this.stats,
+    required this.lines,
+    required this.fleet,
+    required this.payments,
+    required this.subsystems,
+    required this.tags,
+    required this.playStore,
+  });
+
+  List<String> get gallery => [banner, ...photos];
+}
+
+const pma = Flagship(
+  title: 'Punjab Masstransit Authority (PMA)',
+  org: 'Punjab Information Technology Board',
+  period: 'Apr 2022 – Present',
+  overview:
+      'End-to-end Automatic Fare Collection (AFC) and passenger information '
+      'platform for Punjab\'s public transport. One ecosystem connects the '
+      'Transit Punjab passenger app, POS terminals, on-bus and station '
+      'validators, metro turnstiles and bus hardware (CAN, GPS, SIM, LAN, '
+      'MDVR) to a single '
+      'back office, with certified open-loop card payments alongside '
+      'closed-loop transit cards.',
+  banner: 'assets/images/pma/ecosystem.webp',
+  logo: 'assets/images/pitb_logo.png',
+  // Add real photos/screenshots here, e.g. 'assets/images/pma/app_1.webp'
+  photos: [],
+  stats: [
+    Stat('3', 'Service lines'),
+    Stat('3', 'Bus manufacturers'),
+    Stat('6', 'Connected subsystems'),
+    Stat('L3', 'EMV certification'),
+  ],
+  lines: [
+    TransitLine('Metro Bus', 'BRT', Color(0xFFFF2D55)),
+    TransitLine('Speedo', 'Urban & feeder', Color(0xFFFFB300)),
+    TransitLine('Electro', 'Electric buses', Color(0xFF00E58A)),
+  ],
+  fleet: ['Yutong', 'Foton', 'Higer'],
+  payments: ['MPGS', 'Mastercard', 'Visa', 'EMV L3 certified'],
+  subsystems: [
+    Subsystem(Icons.smartphone_outlined, 'Passenger App (Transit Punjab)', [
+      'Live arrival and departure updates',
+      'Network maps and journey planning',
+      'Disruption alerts and schedule changes',
+      'Published on Google Play',
+    ]),
+    Subsystem(Icons.point_of_sale_outlined, 'POS Terminals', [
+      'Transit card sales and top-ups',
+      'Contactless EMV and closed-loop card acceptance',
+      'Works online and offline, syncing queued transactions when connectivity returns',
+    ]),
+    Subsystem(Icons.contactless_outlined, 'Validators', [
+      'On-bus and station validators',
+      'NFC/RFID smart cards, EMV contactless and QR tickets',
+      'Vendor SDKs behind a thread-safe, coroutine-based SDK layer',
+      'Validates online and offline, uploading offline taps once reconnected',
+    ]),
+    Subsystem(Icons.door_sliding_outlined, 'Turnstiles & Gates', [
+      'Station gate control driven by validation results',
+      'Windows gate PCs and Android validators managed remotely',
+      'Allow-listed commands, audit logging and RBAC',
+    ]),
+    Subsystem(Icons.directions_bus_outlined, 'Bus Hardware Integration', [
+      'CAN bus protocols for live vehicle data',
+      'GPS tracking for live location and arrival times',
+      'Internet SIM (cellular) connectivity for real-time sync',
+      'On-board LAN and network switch linking validators and devices',
+      'MDVR (mobile digital video recorder) integration',
+      'Digital I/O for on-board signals',
+      'Across Yutong, Foton and Higer buses',
+    ]),
+    Subsystem(Icons.credit_card_outlined, 'Payments & Certification', [
+      'MPGS integration for Mastercard and Visa',
+      'Open-loop EMV contactless alongside closed-loop transit cards',
+      'EMV L3 certification with Mastercard and Visa',
+      'PCI DSS compliance project',
+    ]),
+  ],
+  tags: [
+    'AFC',
+    'EMV Contactless',
+    'MPGS',
+    'NFC / RFID',
+    'CAN Bus',
+    'GPS',
+    'Vendor SDKs',
+    'Kotlin',
+    'Coroutines',
+    'Clean Architecture',
+    'MVVM',
+    'Offline-First',
+  ],
+  playStore:
+      'https://play.google.com/store/apps/details?id=pk.pitb.punjab.masstransit.punjab_masstransit_authority',
+);
+
+/// Shown under the work projects.
+const projectsDisclaimer =
+    'Disclaimer: The work projects shown here were built during my employment '
+    'and are the property of their respective organisations (Punjab '
+    'Information Technology Board, Punjab Masstransit Authority, Horizam Tech, '
+    'TalkAgent and their clients). All app names, logos, trademarks, content '
+    'and source code belong to their respective owners and are shown only to '
+    'describe my role and contributions. Third-party names such as Mastercard, '
+    'Visa, Yutong, Foton and Higer are trademarks of their owners and are '
+    'mentioned for description only; no affiliation or endorsement is implied. '
+    'Diagrams are my own illustrations, and no confidential information is '
+    'disclosed.';
+
+// ── Personal projects (open source, on GitHub) ─────────────────────────────
+//  Images live in assets/images/projects/<slug>/ : banner.webp + one .webp
+//  per screen. Add a new app by adding a folder there, listing it in
+//  pubspec.yaml and adding an entry below.
+class PersonalProject {
+  final String name;
+  final String slug; // folder under assets/images/projects/
+  final String category;
+  final bool flutter; // false = native Android
+  final String headline;
+  final String summary;
+  final List<String> features;
+  final List<String> tags;
+  final List<String> screens; // file names without .webp
+  final String repo;
+  final Color color;
+  const PersonalProject({
+    required this.name,
+    required this.slug,
+    required this.category,
+    required this.flutter,
+    required this.headline,
+    required this.summary,
+    required this.features,
+    required this.tags,
+    required this.screens,
+    required this.repo,
+    required this.color,
+  });
+
+  String get banner => 'assets/images/projects/$slug/banner.webp';
+  String screen(String s) => 'assets/images/projects/$slug/$s.webp';
+  List<String> get gallery => [banner, for (final s in screens) screen(s)];
+}
+
+const personalProjects = <PersonalProject>[
+  PersonalProject(
+    name: 'Larchpurse',
+    slug: 'larchpurse',
+    category: 'Fintech · Digital Wallet',
+    flutter: false,
+    headline: 'Banking that fits in your pocket.',
+    summary:
+        'A production-grade Android wallet with a real-time balance, instant transfers, spending insights and card controls.',
+    features: [
+      'Real-time balance dashboard driven by Room and Kotlin Flow',
+      'P2P transfers with domain-level validation (limits, insufficient funds)',
+      'Spending insights drawn with custom Compose Canvas charts',
+      'Card controls: freeze, monthly limits and virtual cards',
+    ],
+    tags: ['Kotlin', 'Jetpack Compose', 'Clean Architecture', 'MVVM', 'Hilt', 'Room'],
+    screens: ['home', 'transfer', 'insights', 'cards'],
+    repo: 'https://github.com/asadfareed777/larchpurse-wallet',
+    color: Color(0xFF34D399),
+  ),
+  PersonalProject(
+    name: 'Cobaltdusk',
+    slug: 'cobaltdusk',
+    category: 'Astronomy · Live Sky Map',
+    flutter: false,
+    headline: 'The night sky, in your hand.',
+    summary:
+        'Point your phone at the sky to identify stars, planets and constellations, computed offline from real orbital mechanics.',
+    features: [
+      'Rotation-vector sensor fusion for smooth camera pointing',
+      'Custom stereographic sky renderer in Compose Canvas',
+      'Offline astronomy engine for the Sun, Moon and planets',
+      'Time travel ±12h, rise/set times and a "Tonight" dashboard',
+    ],
+    tags: ['Kotlin', 'Jetpack Compose', 'Sensor Fusion', 'Canvas', 'Hilt', 'Offline-First'],
+    screens: ['sky', 'tonight', 'planet', 'time-travel'],
+    repo: 'https://github.com/asadfareed777/cobaltdusk-skymap',
+    color: Color(0xFFFBBF24),
+  ),
+  PersonalProject(
+    name: 'Tiffinwing',
+    slug: 'tiffinwing',
+    category: 'Food Delivery · Live Tracking',
+    flutter: false,
+    headline: 'Watch dinner ride to your door.',
+    summary:
+        'Order from local kitchens and follow the rider live on the map, streamed over WebSockets with auto-reconnect.',
+    features: [
+      'Live courier updates over WebSockets with exponential-backoff reconnects',
+      'Pure reducer that safely handles late, duplicate and out-of-order messages',
+      'Custom Canvas map with A* routing and smooth marker animation',
+      'Node.js tracking server with an end-to-end test in CI',
+    ],
+    tags: ['Kotlin', 'Jetpack Compose', 'WebSockets', 'OkHttp', 'Node.js', 'Hilt'],
+    screens: ['home', 'restaurant', 'checkout', 'tracking'],
+    repo: 'https://github.com/asadfareed777/tiffinwing-delivery',
+    color: Color(0xFFFF7A45),
+  ),
+  PersonalProject(
+    name: 'ChahalQadmi',
+    slug: 'chahalqadmi',
+    category: 'Step & Activity Tracker',
+    flutter: false,
+    headline: 'Every walk becomes a path you can see.',
+    summary:
+        'Counts steps in the background with the phone\'s step sensor, then turns each day into an evening stroll, with streaks, weekly charts and goal advice.',
+    features: [
+      'Background counting with a health foreground service',
+      'Own accelerometer step detector for phones without a step sensor',
+      'Reboot-safe counting, streaks, weekly charts and smart goal advice',
+      'Pure-Kotlin core with 27 unit tests, run in CI',
+    ],
+    tags: ['Kotlin', 'Jetpack Compose', 'Foreground Service', 'Sensors', 'Room', 'Hilt'],
+    screens: ['today', 'walks', 'settings', 'start'],
+    repo: 'https://github.com/asadfareed777/chahalqadmi-steps',
+    color: Color(0xFFF5A524),
+  ),
+  PersonalProject(
+    name: 'Balmwing',
+    slug: 'balmwing',
+    category: 'Healthcare · Telemedicine',
+    flutter: true,
+    headline: 'Your doctor, one tap away.',
+    summary:
+        'A cross-platform telehealth app: find specialists, book in seconds, consult over video and track your vitals.',
+    features: [
+      'Doctor search with specialty filters and ratings',
+      'Smart slot booking that excludes past and booked slots',
+      'Video consultation screen with live call state',
+      'Health records with custom-painted vitals charts',
+    ],
+    tags: ['Flutter', 'Dart', 'BLoC', 'Clean Architecture', 'go_router', 'get_it'],
+    screens: ['home', 'doctor', 'appointments', 'call', 'records'],
+    repo: 'https://github.com/asadfareed777/balmwing-telehealth',
+    color: Color(0xFF2DD4BF),
+  ),
+  PersonalProject(
+    name: 'Trolleywren',
+    slug: 'trolleywren',
+    category: 'E-commerce · Shopping',
+    flutter: true,
+    headline: 'Shop it. Bag it. Check out in seconds.',
+    summary:
+        'A polished storefront with search, filters, a persistent bag, promo codes and a validated three-step checkout.',
+    features: [
+      'Search, filters, sorting, colour and size variants, wishlist',
+      'Bag that survives restarts, promo codes and free-shipping rules',
+      'Three-step checkout with real card validation (Luhn, expiry, CVC)',
+      'Riverpod state and a pure-Dart pricing engine, 50 tests in CI',
+    ],
+    tags: ['Flutter', 'Dart', 'Riverpod', 'go_router', 'Material 3'],
+    screens: ['shop', 'product', 'bag', 'checkout', 'orders'],
+    repo: 'https://github.com/asadfareed777/trolleywren-shopping',
+    color: Color(0xFF8B7CF6),
   ),
 ];
 

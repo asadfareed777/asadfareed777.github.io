@@ -12,8 +12,9 @@ class EducationSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Section(
       t: t,
+      alt: true,
       title: 'Education',
-      subtitle: 'Academic background, certifications and awards',
+      subtitle: 'Academic background',
       child: LayoutBuilder(builder: (context, c) {
         final cols = c.maxWidth >= 900 ? 3 : (c.maxWidth >= 600 ? 2 : 1);
         return EqualGrid(columns: cols, children: [
@@ -27,6 +28,25 @@ class EducationSection extends StatelessWidget {
                 trailing: e.note == null ? e.year : '${e.year} · ${e.note}',
               ),
             ),
+        ]);
+      }),
+    );
+  }
+}
+
+class TrainingSection extends StatelessWidget {
+  final AppTheme t;
+  const TrainingSection({super.key, required this.t});
+
+  @override
+  Widget build(BuildContext context) {
+    return Section(
+      t: t,
+      title: 'Training, Certifications & Awards',
+      subtitle: 'Professional training, certifications and recognition',
+      child: LayoutBuilder(builder: (context, c) {
+        final cols = c.maxWidth >= 900 ? 3 : (c.maxWidth >= 600 ? 2 : 1);
+        return EqualGrid(columns: cols, children: [
           for (final c in d.certifications)
             Reveal(
               child: _Card(

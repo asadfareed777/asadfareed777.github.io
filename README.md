@@ -8,6 +8,10 @@ Live: https://asadfareed777.github.io
 |---|---|
 | `lib/data.dart` | **All content** (skills, jobs, projects, education, contact). Edit this to update the site. |
 | `lib/sections/` | One file per page section (hero, about, skills, experience, projects, education, contact). |
+| `lib/sections/personal_projects.dart` | Personal (open-source) projects with banner, screenshot strip and full-screen gallery. Content is `personalProjects` in `lib/data.dart`. |
+| `assets/images/projects/<app>/` | `banner.webp` + one `.webp` per screen for each personal project (each folder is listed in `pubspec.yaml`). |
+| `assets/images/pma/` | PMA flagship graphic (`ecosystem.webp`) and any extra PMA photos/screenshots listed in `pma.photos` in `lib/data.dart`. |
+| `assets/images/pitb_logo.png` | Optional official PITB logo for the PMA card. Without it, a "PITB" text badge is shown. |
 | `lib/theme.dart` | Dark/light mode + 8 accent palettes. |
 | `cv/Asad_Fareed_CV.pdf` | Current CV (master copy). |
 | `web/Asad_Fareed_CV.pdf` | Copy of the CV served by the site's Resume / Download CV buttons. |

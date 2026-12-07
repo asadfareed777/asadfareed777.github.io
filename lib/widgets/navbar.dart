@@ -26,7 +26,7 @@ class NavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.sizeOf(context).width;
-    final mobile = w < 1000;
+    final mobile = w < 1220;
     final side = w > kMaxW ? (w - kMaxW) / 2 + 48 : hPad(w);
 
     return Container(
