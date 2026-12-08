@@ -498,7 +498,7 @@ class _PersonalCardState extends State<_PersonalCard> {
             icon: Icons.code_rounded,
             onTap: () => openUrl(p.repo!),
           )
-        else if (p.demoUrl != null)
+        else if (p.demoUrl != null && d.showDemoButtons)
           Btn(
             t: t,
             filled: true,

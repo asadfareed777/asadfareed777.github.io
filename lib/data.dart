@@ -15,6 +15,8 @@ const email = 'asadfareed047@gmail.com';
 const phone = '+92 303 9466175';
 const phoneRaw = '+923039466175';
 const location = 'Lahore, Punjab, Pakistan';
+/// Set to true to show the "Request a demo" buttons again.
+const showDemoButtons = false;
 const githubUrl = 'https://github.com/asadfareed777';
 const linkedinUrl = 'https://www.linkedin.com/in/asad-fareed-a9660b193';
 
@@ -40,7 +42,7 @@ const stats = <Stat>[
   Stat('6+', 'Years Experience'),
   Stat('3', 'Organisations'),
   Stat('7', 'Play Store Apps'),
-  Stat('24h', 'Offline Attendance Mode'),
+  Stat('5', 'OS & Platforms'),
 ];
 
 // ── About ───────────────────────────────────────────────────────────────────

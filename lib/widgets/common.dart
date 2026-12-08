@@ -414,12 +414,14 @@ class IconLink extends StatefulWidget {
   final FaIconData icon;
   final String tooltip;
   final VoidCallback onTap;
+  final Color? brand; // colour used on hover
   const IconLink({
     super.key,
     required this.t,
     required this.icon,
     required this.tooltip,
     required this.onTap,
+    this.brand,
   });
 
   @override
@@ -432,6 +434,7 @@ class _IconLinkState extends State<IconLink> {
   @override
   Widget build(BuildContext context) {
     final t = widget.t;
+    final b = widget.brand ?? t.accent;
     return Tooltip(
       message: widget.tooltip,
       child: MouseRegion(
@@ -441,17 +444,28 @@ class _IconLinkState extends State<IconLink> {
         child: GestureDetector(
           onTap: widget.onTap,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            width: 44,
-            height: 44,
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            width: 46,
+            height: 46,
+            transform: Matrix4.translationValues(0, _h ? -3 : 0, 0),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: _h ? t.accentSoft : Colors.transparent,
-              border: Border.all(color: _h ? t.accent : t.border),
+              borderRadius: BorderRadius.circular(13),
+              color: _h ? b : t.card,
+              border: Border.all(color: _h ? b : t.border),
+              boxShadow: _h
+                  ? [
+                      BoxShadow(
+                          color: b.withOpacity(0.45),
+                          blurRadius: 18,
+                          offset: const Offset(0, 6))
+                    ]
+                  : const [],
             ),
-            child: Center(child: FaIcon(widget.icon,
-                size: 18, color: _h ? t.accentText : t.textSoft)),
+            child: Center(
+                child: FaIcon(widget.icon,
+                    size: 18, color: _h ? Colors.white : t.text)),
           ),
         ),
       ),
@@ -477,21 +491,25 @@ class SocialRow extends StatelessWidget {
               t: t,
               icon: FontAwesomeIcons.linkedinIn,
               tooltip: 'LinkedIn',
+              brand: const Color(0xFF0A66C2),
               onTap: () => openUrl(d.linkedinUrl)),
           IconLink(
               t: t,
               icon: FontAwesomeIcons.github,
               tooltip: 'GitHub',
+              brand: const Color(0xFF6E5494),
               onTap: () => openUrl(d.githubUrl)),
           IconLink(
               t: t,
               icon: FontAwesomeIcons.envelope,
               tooltip: 'Email',
+              brand: const Color(0xFFEA4335),
               onTap: () => openUrl('mailto:${d.email}')),
           IconLink(
               t: t,
               icon: FontAwesomeIcons.whatsapp,
               tooltip: 'WhatsApp',
+              brand: const Color(0xFF25D366),
               onTap: () => openUrl(
                   'https://wa.me/${d.phoneRaw.replaceAll(RegExp(r'[^0-9]'), '')}')),
         ],

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -65,14 +66,12 @@ class HeroSection extends StatelessWidget {
         ]),
         const SizedBox(height: 28),
         SocialRow(t: t),
-        const SizedBox(height: 44),
-        Wrap(spacing: 40, runSpacing: 20, children: [
-          for (final s in d.stats) _StatTile(t: t, stat: s),
-        ]),
+        const SizedBox(height: 40),
+        _StatsStrip(t: t),
       ],
     );
 
-    final avatar = _Avatar(t: t, size: wide ? 320 : 210);
+    final avatar = _PlatformOrbit(t: t, size: wide ? 300 : 200);
 
     return Container(
       width: double.infinity,
@@ -104,11 +103,15 @@ class HeroSection extends StatelessWidget {
                       children: [
                         Expanded(flex: 6, child: text),
                         const SizedBox(width: 48),
-                        Expanded(flex: 4, child: Center(child: avatar)),
+                        Expanded(
+                            flex: 4,
+                            child: Center(
+                                child: FittedBox(
+                                    fit: BoxFit.scaleDown, child: avatar))),
                       ],
                     )
                   : Column(children: [
-                      avatar,
+                      FittedBox(fit: BoxFit.scaleDown, child: avatar),
                       const SizedBox(height: 36),
                       Align(alignment: Alignment.centerLeft, child: text),
                     ]),
@@ -147,20 +150,270 @@ class _Pill extends StatelessWidget {
       );
 }
 
-class _StatTile extends StatelessWidget {
+class _StatsStrip extends StatelessWidget {
   final AppTheme t;
-  final d.Stat stat;
-  const _StatTile({required this.t, required this.stat});
+  const _StatsStrip({required this.t});
+
+  static const _icons = <IconData>[
+    Icons.workspace_premium_outlined,
+    Icons.apartment_outlined,
+    Icons.shop_outlined,
+    Icons.devices_outlined,
+  ];
 
   @override
-  Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(stat.value,
-              style: t.font(34, weight: FontWeight.w800, color: t.accentText)),
-          Text(stat.label, style: t.font(13, color: t.textSoft)),
-        ],
-      );
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, c) {
+      final cols = c.maxWidth < 560 ? 2 : 4;
+      return EqualGrid(columns: cols, spacing: 14, runSpacing: 14, children: [
+        for (var i = 0; i < d.stats.length; i++)
+          _StatTile(t: t, stat: d.stats[i], icon: _icons[i % _icons.length]),
+      ]);
+    });
+  }
+}
+
+/// Set to true to show the small icons on the hero stats.
+const _showStatIcons = true;
+
+class _StatTile extends StatefulWidget {
+  final AppTheme t;
+  final d.Stat stat;
+  final IconData icon;
+  const _StatTile({required this.t, required this.stat, required this.icon});
+
+  @override
+  State<_StatTile> createState() => _StatTileState();
+}
+
+class _StatTileState extends State<_StatTile> {
+  bool _h = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    return MouseRegion(
+      onEnter: (_) => setState(() => _h = true),
+      onExit: (_) => setState(() => _h = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.fromLTRB(18, 16, 16, 16),
+        decoration: BoxDecoration(
+          color: t.card.withOpacity(0.7),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+              color: _h ? t.accent.withOpacity(0.6) : t.border),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            Expanded(
+              child: ShaderMask(
+                shaderCallback: (r) =>
+                    LinearGradient(colors: [t.accent, t.accentLight])
+                        .createShader(r),
+                child: Text(widget.stat.value,
+                    maxLines: 1,
+                    style: t.font(30,
+                        weight: FontWeight.w800,
+                        color: Colors.white,
+                        height: 1,
+                        spacing: -0.5)),
+              ),
+            ),
+            if (_showStatIcons)
+              Icon(widget.icon,
+                  size: 20,
+                  color: _h ? t.accentText : t.textSoft.withOpacity(0.7)),
+          ]),
+          const SizedBox(height: 10),
+          Container(
+            width: 24,
+            height: 2,
+            decoration: BoxDecoration(
+              color: t.accent.withOpacity(0.6),
+              borderRadius: BorderRadius.circular(1),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(widget.stat.label,
+              style: t.font(13,
+                  weight: FontWeight.w500, color: t.textSoft, height: 1.3)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Profile photo with platform badges floating on an orbit ring.
+class _PlatformOrbit extends StatefulWidget {
+  final AppTheme t;
+  final double size; // photo diameter
+  const _PlatformOrbit({required this.t, required this.size});
+
+  @override
+  State<_PlatformOrbit> createState() => _PlatformOrbitState();
+}
+
+class _Platform {
+  final String name;
+  final Widget Function(double size) icon;
+  final Color color;
+  const _Platform(this.name, this.icon, this.color);
+}
+
+class _PlatformOrbitState extends State<_PlatformOrbit>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(seconds: 6))
+    ..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  List<_Platform> get _platforms => [
+        _Platform('Android',
+            (s) => FaIcon(FontAwesomeIcons.android, size: s, color: const Color(0xFF3DDC84)),
+            const Color(0xFF3DDC84)),
+        _Platform('Flutter',
+            (s) => FlutterLogo(size: s),
+            const Color(0xFF54C5F8)),
+        _Platform('iOS',
+            (s) => FaIcon(FontAwesomeIcons.apple, size: s, color: widget.t.text),
+            widget.t.text),
+        _Platform('Windows',
+            (s) => FaIcon(FontAwesomeIcons.windows, size: s, color: const Color(0xFF00A4EF)),
+            const Color(0xFF00A4EF)),
+        _Platform('Linux',
+            (s) => FaIcon(FontAwesomeIcons.linux, size: s, color: const Color(0xFFFCC624)),
+            const Color(0xFFFCC624)),
+        _Platform('Web',
+            (s) => FaIcon(FontAwesomeIcons.globe, size: s, color: const Color(0xFF8AB4F8)),
+            const Color(0xFF8AB4F8)),
+      ];
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    final photo = widget.size;
+    final badge = photo >= 260 ? 54.0 : 42.0;
+    final ring = photo / 2 + badge * 0.55; // orbit radius
+    final box = (ring + badge / 2 + 8) * 2;
+    final center = box / 2;
+    final ps = _platforms;
+
+    return SizedBox(
+      width: box,
+      height: box,
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) {
+          return Stack(clipBehavior: Clip.none, children: [
+            // dashed orbit ring
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _OrbitPainter(
+                    radius: ring, color: t.accent.withOpacity(0.35)),
+              ),
+            ),
+            // photo
+            Positioned(
+              left: center - photo / 2,
+              top: center - photo / 2,
+              child: _Avatar(t: t, size: photo),
+            ),
+            // badges
+            for (var i = 0; i < ps.length; i++)
+              () {
+                final angle = -math.pi / 2 + math.pi / 6 + i * 2 * math.pi / ps.length;
+                final bob = math.sin(_c.value * 2 * math.pi + i) * 4;
+                return Positioned(
+                  left: center + ring * math.cos(angle) - badge / 2,
+                  top: center + ring * math.sin(angle) - badge / 2 + bob,
+                  child: _Badge(t: t, p: ps[i], size: badge),
+                );
+              }(),
+          ]);
+        },
+      ),
+    );
+  }
+}
+
+class _Badge extends StatefulWidget {
+  final AppTheme t;
+  final _Platform p;
+  final double size;
+  const _Badge({required this.t, required this.p, required this.size});
+
+  @override
+  State<_Badge> createState() => _BadgeState();
+}
+
+class _BadgeState extends State<_Badge> {
+  bool _h = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    final c = widget.p.color;
+    return Tooltip(
+      message: widget.p.name,
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _h = true),
+        onExit: (_) => setState(() => _h = false),
+        child: AnimatedScale(
+          scale: _h ? 1.12 : 1,
+          duration: const Duration(milliseconds: 180),
+          child: Container(
+            width: widget.size,
+            height: widget.size,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: t.card,
+              borderRadius: BorderRadius.circular(widget.size * 0.3),
+              border: Border.all(color: c.withOpacity(_h ? 0.9 : 0.35)),
+              boxShadow: [
+                BoxShadow(
+                    color: c.withOpacity(_h ? 0.45 : 0.18),
+                    blurRadius: _h ? 22 : 14,
+                    offset: const Offset(0, 6)),
+              ],
+            ),
+            child: widget.p.icon(widget.size * 0.42),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _OrbitPainter extends CustomPainter {
+  final double radius;
+  final Color color;
+  _OrbitPainter({required this.radius, required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height / 2);
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
+    const dashes = 72;
+    for (var i = 0; i < dashes; i++) {
+      final a0 = i * 2 * math.pi / dashes;
+      final a1 = a0 + math.pi / dashes;
+      canvas.drawArc(
+          Rect.fromCircle(center: c, radius: radius), a0, a1 - a0, false, p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_OrbitPainter old) =>
+      old.radius != radius || old.color != color;
 }
 
 /// Profile photo if assets/images/profile.jpg exists, otherwise initials.
