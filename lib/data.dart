@@ -709,6 +709,68 @@ const personalProjects = <PersonalProject>[
 ];
 
 // ── AI & Machine Learning ───────────────────────────────────────────────────
+class AiCapability {
+  final String title;
+  final String detail;
+  final String image; // file name in assets/images/ai/ (without .webp)
+  final List<String> tags;
+  final Color color;
+  const AiCapability(this.title, this.detail, this.image, this.tags, this.color);
+
+  String get asset => 'assets/images/ai/$image.webp';
+}
+
+const aiCapabilities = <AiCapability>[
+  AiCapability(
+      'Object Detection',
+      'Find and label many objects in photos and live video, with boxes and confidence scores.',
+      'object_detection',
+      ['YOLO', 'Real-time', 'On-device'],
+      Color(0xFF22D3EE)),
+  AiCapability(
+      'Image Classification',
+      'Sort images into categories, from quality checks to scene and product recognition.',
+      'image_classification',
+      ['MobileNetV3', 'EfficientNet', 'Transfer learning'],
+      Color(0xFFA78BFA)),
+  AiCapability(
+      'Image Segmentation',
+      'Pixel-level masks that separate each object from the background.',
+      'image_segmentation',
+      ['Semantic', 'Instance', 'Masks'],
+      Color(0xFFF472B6)),
+  AiCapability(
+      'Text Classification',
+      'Tag and route text automatically: sentiment, spam, intent or topic.',
+      'text_classification',
+      ['Sentiment', 'Spam', 'Intent'],
+      Color(0xFF34E3A0)),
+  AiCapability(
+      'Generative AI',
+      'Apps powered by LLMs and generative models: assistants, content and image generation.',
+      'generative_ai',
+      ['LLMs', 'RAG', 'Prompting'],
+      Color(0xFFF472B6)),
+  AiCapability(
+      'NLP Models',
+      'Understand language: entities, intent, summaries and search across documents.',
+      'nlp',
+      ['NER', 'Summarisation', 'Semantic search'],
+      Color(0xFFFBBF24)),
+  AiCapability(
+      'Deep Learning',
+      'Design, train and fine-tune neural networks, then optimise them for mobile.',
+      'deep_learning',
+      ['CNNs', 'Fine-tuning', 'ONNX / TFLite'],
+      Color(0xFFA78BFA)),
+  AiCapability(
+      'Machine Learning',
+      'Classical models for prediction and analysis on structured data.',
+      'machine_learning',
+      ['Pandas', 'Regression', 'Classification'],
+      Color(0xFF22D3EE)),
+];
+
 const aiProjects = <PersonalProject>[
   PersonalProject(
     name: 'Facial Recognition & Anti-Spoofing',

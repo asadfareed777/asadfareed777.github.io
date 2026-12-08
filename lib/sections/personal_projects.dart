@@ -59,10 +59,32 @@ class AiSection extends StatelessWidget {
         t: t,
         alt: true,
         title: 'AI & Machine Learning',
-        subtitle: 'On-device computer vision and machine learning on Android',
+        subtitle:
+            'Computer vision, language and generative models, from training to on-device apps',
         child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              _Label(t: t, text: 'WHAT I CAN BUILD'),
+              const SizedBox(height: 16),
+              LayoutBuilder(builder: (context, c) {
+                final cols = c.maxWidth >= 1100
+                    ? 4
+                    : (c.maxWidth >= 640 ? 2 : 1);
+                return EqualGrid(
+                    columns: cols,
+                    spacing: 18,
+                    runSpacing: 18,
+                    children: [
+                      for (var i = 0; i < d.aiCapabilities.length; i++)
+                        Reveal(
+                          delayMs: (i % cols) * 80,
+                          child: _CapabilityTile(t: t, c: d.aiCapabilities[i]),
+                        ),
+                    ]);
+              }),
+              const SizedBox(height: 44),
+              _Label(t: t, text: 'FEATURED AI PROJECT'),
+              const SizedBox(height: 16),
               for (var i = 0; i < d.aiProjects.length; i++) ...[
                 if (i > 0) const SizedBox(height: 24),
                 Reveal(
@@ -71,6 +93,122 @@ class AiSection extends StatelessWidget {
               ],
             ]),
       );
+}
+
+class _Label extends StatelessWidget {
+  final AppTheme t;
+  final String text;
+  const _Label({required this.t, required this.text});
+
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        Container(
+          width: 28,
+          height: 3,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(colors: [t.accent, t.accentLight]),
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Text(text,
+            style: t.font(13,
+                weight: FontWeight.w800, color: t.textSoft, spacing: 1.6)),
+      ]);
+}
+
+class _CapabilityTile extends StatefulWidget {
+  final AppTheme t;
+  final d.AiCapability c;
+  const _CapabilityTile({required this.t, required this.c});
+
+  @override
+  State<_CapabilityTile> createState() => _CapabilityTileState();
+}
+
+class _CapabilityTileState extends State<_CapabilityTile> {
+  bool _h = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    final c = widget.c;
+    final cc = t.dark ? c.color : Color.lerp(c.color, Colors.black, 0.45)!;
+    return MouseRegion(
+      onEnter: (_) => setState(() => _h = true),
+      onExit: (_) => setState(() => _h = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        transform: Matrix4.translationValues(0, _h ? -5 : 0, 0),
+        decoration: BoxDecoration(
+          color: _h ? t.cardHover : t.card,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: _h ? c.color : t.border),
+          boxShadow: _h
+              ? [
+                  BoxShadow(
+                      color: c.color.withOpacity(0.25),
+                      blurRadius: 28,
+                      offset: const Offset(0, 10))
+                ]
+              : const [],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(15),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            AspectRatio(
+              aspectRatio: 5 / 3,
+              child: AnimatedScale(
+                scale: _h ? 1.05 : 1,
+                duration: const Duration(milliseconds: 400),
+                curve: Curves.easeOutCubic,
+                child: Image.asset(c.asset,
+                    fit: BoxFit.cover, filterQuality: FilterQuality.medium),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                            color: c.color, shape: BoxShape.circle),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(c.title,
+                            style: t.font(17, weight: FontWeight.w800)),
+                      ),
+                    ]),
+                    const SizedBox(height: 8),
+                    Text(c.detail,
+                        style: t.font(13, color: t.textSoft, height: 1.55)),
+                    const SizedBox(height: 12),
+                    Wrap(spacing: 6, runSpacing: 6, children: [
+                      for (final tag in c.tags)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: c.color.withOpacity(t.dark ? 0.12 : 0.10),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(tag,
+                              style: t.font(11.5,
+                                  weight: FontWeight.w700, color: cc)),
+                        ),
+                    ]),
+                  ]),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
 }
 
 class _PersonalCard extends StatefulWidget {
