@@ -24,6 +24,7 @@ flutter:
     - assets/images/
     - assets/images/pma/
     - assets/images/ai/
+    - assets/images/payments/
     - assets/images/projects/sentinel/
     - assets/images/projects/facial/
     - assets/images/projects/larchpurse/

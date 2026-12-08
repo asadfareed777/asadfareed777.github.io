@@ -14,6 +14,7 @@ class PersonalProjectsSection extends StatelessWidget {
     final others = d.personalProjects.where((p) => !p.featured).toList();
     return Section(
       t: t,
+      alt: true,
       title: 'Personal Projects',
       subtitle:
           'Products and open-source apps I designed and built end to end',
@@ -57,7 +58,6 @@ class AiSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Section(
         t: t,
-        alt: true,
         title: 'AI & Machine Learning',
         subtitle:
             'Computer vision, language and generative models, from training to on-device apps',

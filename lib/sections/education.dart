@@ -12,6 +12,7 @@ class EducationSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Section(
       t: t,
+      alt: true,
       title: 'Education',
       subtitle: 'Academic background',
       child: LayoutBuilder(builder: (context, c) {

@@ -484,6 +484,60 @@ const projectsDisclaimer =
     'Diagrams are my own illustrations, and no confidential information is '
     'disclosed.';
 
+// ── Payments & EMV certification ────────────────────────────────────────────
+class Expertise {
+  final IconData icon;
+  final String title;
+  final String detail;
+  const Expertise(this.icon, this.title, this.detail);
+}
+
+const paymentStats = <Stat>[
+  Stat('L3', 'Mastercard & Visa certification'),
+  Stat('MPGS', 'Payment gateway integration'),
+  Stat('NFC', 'Contactless on validators & POS'),
+  Stat('EMV', 'Transaction data & cryptograms'),
+];
+
+const paymentExpertise = <Expertise>[
+  Expertise(Icons.data_object, 'EMV transaction data',
+      'Assemble and parse the EMV data for contact and contactless payments: transaction details, application selection, risk and verification results, and the application cryptogram that secures every payment.'),
+  Expertise(Icons.contactless_outlined, 'Contactless (NFC) acceptance',
+      'Tap-to-pay with Mastercard and Visa cards on Android validators and POS terminals, integrated through vendor payment SDKs.'),
+  Expertise(Icons.lock_outline, 'Secure submission',
+      'Encrypted, signed transaction payloads sent to the server over TLS, with card data handled in line with PCI DSS practices.'),
+  Expertise(Icons.hub_outlined, 'Server-side processing',
+      'Back-office validation, storage and routing of each transaction, for validators working both online and offline.'),
+  Expertise(Icons.account_balance_outlined, 'MPGS integration',
+      'Mastercard Payment Gateway Services (MPGS) integration for card authorisation and response handling.'),
+  Expertise(Icons.verified_outlined, 'L3 certification',
+      'Mastercard and Visa Level 3 certification of validators and POS terminals, using FIME Savvi test tooling.'),
+];
+
+const certificationSteps = <Expertise>[
+  Expertise(Icons.checklist_rtl, 'Plan',
+      'Map the Mastercard and Visa L3 test plans to the terminal and host configuration.'),
+  Expertise(Icons.play_circle_outline, 'Run',
+      'Execute the test cases with brand test cards and FIME Savvi tooling.'),
+  Expertise(Icons.manage_search, 'Analyse',
+      'Review terminal and host logs, and verify transaction data and cryptogram results against the expected outcome.'),
+  Expertise(Icons.build_outlined, 'Fix & re-run',
+      'Tune kernel configuration and host messaging, then re-run any failed cases.'),
+  Expertise(Icons.workspace_premium_outlined, 'Certify',
+      'Submit the results for brand review and approval.'),
+];
+
+const paymentTools = <String>[
+  'FIME Savvi',
+  'FIME test tools',
+  'Mastercard',
+  'Visa',
+  'MPGS',
+  'EMV L3',
+  'EMV contact & contactless',
+  'PCI DSS',
+];
+
 // ── Personal projects (open source, on GitHub) ─────────────────────────────
 //  Images live in assets/images/projects/<slug>/ : banner.webp + one .webp
 //  per screen. Add a new app by adding a folder there, listing it in
