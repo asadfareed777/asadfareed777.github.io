@@ -345,23 +345,18 @@ class _Logo extends StatelessWidget {
   const _Logo({required this.t, required this.asset});
 
   @override
-  Widget build(BuildContext context) => Container(
-        width: 56,
-        height: 56,
-        padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: t.border),
-        ),
+  Widget build(BuildContext context) => SizedBox(
+        width: 64,
+        height: 64,
         child: Image.asset(
           asset,
           fit: BoxFit.contain,
+          filterQuality: FilterQuality.high,
           errorBuilder: (_, __, ___) => Center(
             child: Text('PITB',
                 style: t.font(14,
                     weight: FontWeight.w800,
-                    color: const Color(0xFF0B6B3A),
+                    color: const Color(0xFF0E8A45),
                     spacing: 0.5)),
           ),
         ),

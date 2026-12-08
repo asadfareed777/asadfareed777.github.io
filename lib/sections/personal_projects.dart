@@ -10,12 +10,18 @@ class PersonalProjectsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final featured = d.personalProjects.where((p) => p.featured).toList();
+    final others = d.personalProjects.where((p) => !p.featured).toList();
     return Section(
       t: t,
       title: 'Personal Projects',
       subtitle:
-          'Open-source apps I designed and built end to end: code, tests, CI and visuals, all on GitHub',
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          'Products and open-source apps I designed and built end to end',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final p in featured) ...[
+          Reveal(child: _PersonalCard(t: t, p: p, wideAllowed: true)),
+          const SizedBox(height: 24),
+        ],
         LayoutBuilder(builder: (context, c) {
           final cols = c.maxWidth >= 900 ? 2 : 1;
           return EqualGrid(
@@ -23,10 +29,10 @@ class PersonalProjectsSection extends StatelessWidget {
               spacing: 24,
               runSpacing: 24,
               children: [
-                for (var i = 0; i < d.personalProjects.length; i++)
+                for (var i = 0; i < others.length; i++)
                   Reveal(
                     delayMs: (i % cols) * 100,
-                    child: _PersonalCard(t: t, p: d.personalProjects[i]),
+                    child: _PersonalCard(t: t, p: others[i]),
                   ),
               ]);
         }),
@@ -47,7 +53,9 @@ class PersonalProjectsSection extends StatelessWidget {
 class _PersonalCard extends StatefulWidget {
   final AppTheme t;
   final d.PersonalProject p;
-  const _PersonalCard({required this.t, required this.p});
+  final bool wideAllowed; // side-by-side layout on wide screens
+  const _PersonalCard(
+      {required this.t, required this.p, this.wideAllowed = false});
 
   @override
   State<_PersonalCard> createState() => _PersonalCardState();
@@ -56,13 +64,14 @@ class _PersonalCard extends StatefulWidget {
 class _PersonalCardState extends State<_PersonalCard> {
   bool _h = false;
 
+  void _open(int i) => showImageGallery(
+      context, widget.p.name, widget.p.gallery, i, widget.p.color);
+
   @override
   Widget build(BuildContext context) {
     final t = widget.t;
     final p = widget.p;
-    final dark = t.dark;
     final pc = p.color;
-    final pcText = dark ? pc : Color.lerp(pc, Colors.black, 0.45)!;
 
     return MouseRegion(
       onEnter: (_) => setState(() => _h = true),
@@ -73,11 +82,14 @@ class _PersonalCardState extends State<_PersonalCard> {
         decoration: BoxDecoration(
           color: _h ? t.cardHover : t.card,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: _h ? pc : t.border),
-          boxShadow: _h
+          border: Border.all(
+              color: _h
+                  ? pc
+                  : (p.featured ? pc.withOpacity(0.45) : t.border)),
+          boxShadow: _h || p.featured
               ? [
                   BoxShadow(
-                      color: pc.withOpacity(0.22),
+                      color: pc.withOpacity(_h ? 0.22 : 0.10),
                       blurRadius: 32,
                       offset: const Offset(0, 12))
                 ]
@@ -86,114 +98,68 @@ class _PersonalCardState extends State<_PersonalCard> {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(17),
           child: LayoutBuilder(builder: (context, c) {
+            final wide = widget.wideAllowed && c.maxWidth >= 1000;
+            if (wide) {
+              return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 11,
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: _Banner(
+                                    t: t,
+                                    p: p,
+                                    hover: _h,
+                                    onTap: () => _open(0)),
+                              ),
+                              const SizedBox(height: 14),
+                              _strip(t, p),
+                              if (p.agents.isNotEmpty) ...[
+                                const SizedBox(height: 22),
+                                _agents(t, p),
+                              ],
+                            ]),
+                      ),
+                    ),
+                    Expanded(
+                      flex: 10,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 26, 28, 26),
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _info(t, p, showAgents: false),
+                              const SizedBox(height: 22),
+                              _buttons(t, p),
+                            ]),
+                      ),
+                    ),
+                  ]);
+            }
             return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // ── Banner ─────────────────────────────────────────────
-                  _Banner(
-                    t: t,
-                    p: p,
-                    hover: _h,
-                    onTap: () => showImageGallery(context, p.name, p.gallery, 0, p.color),
-                  ),
+                  _Banner(t: t, p: p, hover: _h, onTap: () => _open(0)),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 22, 24, 0),
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                _Chip(
-                                  t: t,
-                                  label: p.category.toUpperCase(),
-                                  color: pcText,
-                                  bg: pc.withOpacity(dark ? 0.14 : 0.12),
-                                ),
-                                _Chip(
-                                  t: t,
-                                  label: p.flutter ? 'FLUTTER' : 'NATIVE ANDROID',
-                                  icon: p.flutter
-                                      ? Icons.flutter_dash
-                                      : Icons.android,
-                                  color: t.textSoft,
-                                  bg: t.text.withOpacity(0.06),
-                                ),
-                              ]),
-                          const SizedBox(height: 14),
-                          Text(p.name,
-                              style: t.font(24,
-                                  weight: FontWeight.w800, spacing: -0.3)),
-                          const SizedBox(height: 4),
-                          Text(p.headline,
-                              style: t.font(15,
-                                  weight: FontWeight.w600, color: pcText)),
-                          const SizedBox(height: 12),
-                          Text(p.summary,
-                              style: t.font(14, color: t.text, height: 1.6)),
-                          const SizedBox(height: 16),
-                          for (final f in p.features)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 6),
-                              child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 2),
-                                      child: Icon(Icons.check_circle_outline,
-                                          size: 16, color: pc),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(f,
-                                          style: t.font(13,
-                                              color: t.textSoft, height: 1.5)),
-                                    ),
-                                  ]),
-                            ),
+                          _info(t, p, showAgents: true),
                           const SizedBox(height: 18),
-                          // ── Screenshot strip ─────────────────────────
-                          SizedBox(
-                            height: 190,
-                            child: ListView.separated(
-                              scrollDirection: Axis.horizontal,
-                              itemCount: p.screens.length,
-                              separatorBuilder: (_, __) =>
-                                  const SizedBox(width: 12),
-                              itemBuilder: (context, i) => _Thumb(
-                                t: t,
-                                asset: p.screen(p.screens[i]),
-                                accent: pc,
-                                onTap: () => showImageGallery(context, p.name, p.gallery, i + 1, p.color),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 18),
-                          Wrap(spacing: 8, runSpacing: 8, children: [
-                            for (final tag in p.tags) Tag(t: t, label: tag),
-                          ]),
+                          _strip(t, p),
                         ]),
                   ),
                   if (c.hasBoundedHeight) const Spacer(),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
-                    child: Wrap(spacing: 12, runSpacing: 12, children: [
-                      Btn(
-                        t: t,
-                        filled: true,
-                        label: 'View code on GitHub',
-                        icon: Icons.code_rounded,
-                        onTap: () => openUrl(p.repo),
-                      ),
-                      Btn(
-                        t: t,
-                        label: 'Screenshots',
-                        icon: Icons.photo_library_outlined,
-                        onTap: () => showImageGallery(context, p.name, p.gallery, 1, p.color),
-                      ),
-                    ]),
+                    child: _buttons(t, p),
                   ),
                 ]);
           }),
@@ -201,6 +167,191 @@ class _PersonalCardState extends State<_PersonalCard> {
       ),
     );
   }
+
+  Widget _info(AppTheme t, d.PersonalProject p, {required bool showAgents}) {
+    final dark = t.dark;
+    final pc = p.color;
+    final pcText = dark ? pc : Color.lerp(pc, Colors.black, 0.45)!;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            _Chip(
+              t: t,
+              label: p.category.toUpperCase(),
+              color: pcText,
+              bg: pc.withOpacity(dark ? 0.14 : 0.12),
+            ),
+            _Chip(
+              t: t,
+              label: p.platformLabel ??
+                  (p.flutter ? 'FLUTTER' : 'NATIVE ANDROID'),
+              icon: p.platformIcon ??
+                  (p.flutter ? Icons.flutter_dash : Icons.android),
+              color: t.textSoft,
+              bg: t.text.withOpacity(0.06),
+            ),
+          ]),
+      const SizedBox(height: 14),
+      Text(p.name, style: t.font(24, weight: FontWeight.w800, spacing: -0.3)),
+      const SizedBox(height: 4),
+      Text(p.headline,
+          style: t.font(15, weight: FontWeight.w600, color: pcText)),
+      const SizedBox(height: 12),
+      Text(p.summary, style: t.font(14, color: t.text, height: 1.6)),
+      const SizedBox(height: 16),
+      for (final f in p.features)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Icon(Icons.check_circle_outline, size: 16, color: pc),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(f,
+                  style: t.font(13, color: t.textSoft, height: 1.5)),
+            ),
+          ]),
+        ),
+      if (showAgents && p.agents.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        _agents(t, p),
+      ],
+      const SizedBox(height: 18),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final tag in p.tags) Tag(t: t, label: tag),
+      ]),
+    ]);
+  }
+
+  Widget _agents(AppTheme t, d.PersonalProject p) {
+    final good = t.dark ? const Color(0xFF2EE6C5) : const Color(0xFF0A7A63);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('AGENTS',
+          style: t.font(12,
+              weight: FontWeight.w800, color: t.textSoft, spacing: 1.4)),
+      const SizedBox(height: 10),
+      for (final a in p.agents)
+        Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: t.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+                color: a.live ? good.withOpacity(0.45) : t.border),
+          ),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(
+                a.name.startsWith('Android')
+                    ? Icons.android
+                    : (a.name.startsWith('Windows')
+                        ? Icons.desktop_windows_outlined
+                        : Icons.phone_iphone),
+                size: 20,
+                color: a.live ? good : t.textSoft),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Flexible(
+                        child: Text(a.name,
+                            style: t.font(14, weight: FontWeight.w700)),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: a.live
+                              ? good.withOpacity(0.14)
+                              : t.text.withOpacity(0.06),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(a.live ? 'LIVE' : 'PLANNED',
+                            style: t.font(10,
+                                weight: FontWeight.w800,
+                                spacing: 1,
+                                color: a.live ? good : t.textSoft)),
+                      ),
+                    ]),
+                    const SizedBox(height: 4),
+                    Text(a.detail,
+                        style: t.font(12.5, color: t.textSoft, height: 1.5)),
+                  ]),
+            ),
+          ]),
+        ),
+    ]);
+  }
+
+  Widget _strip(AppTheme t, d.PersonalProject p) {
+    if (p.thumbAspect > 1) {
+      return Row(children: [
+        for (var i = 0; i < p.screens.length; i++) ...[
+          if (i > 0) const SizedBox(width: 10),
+          Expanded(
+            child: AspectRatio(
+              aspectRatio: p.thumbAspect,
+              child: _Thumb(
+                t: t,
+                asset: p.screen(p.screens[i]),
+                accent: p.color,
+                onTap: () => _open(i + 1),
+              ),
+            ),
+          ),
+        ],
+      ]);
+    }
+    return SizedBox(
+      height: 190,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: p.screens.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        itemBuilder: (context, i) => _Thumb(
+          t: t,
+          width: 190 * p.thumbAspect,
+          asset: p.screen(p.screens[i]),
+          accent: p.color,
+          onTap: () => _open(i + 1),
+        ),
+      ),
+    );
+  }
+
+  Widget _buttons(AppTheme t, d.PersonalProject p) =>
+      Wrap(spacing: 12, runSpacing: 12, children: [
+        if (p.repo != null)
+          Btn(
+            t: t,
+            filled: true,
+            label: 'View code on GitHub',
+            icon: Icons.code_rounded,
+            onTap: () => openUrl(p.repo!),
+          )
+        else if (p.demoUrl != null)
+          Btn(
+            t: t,
+            filled: true,
+            label: 'Request a demo',
+            icon: Icons.mail_outline,
+            onTap: () => openUrl(p.demoUrl!),
+          ),
+        Btn(
+          t: t,
+          label: p.thumbAspect > 1 ? 'View gallery' : 'Screenshots',
+          icon: Icons.photo_library_outlined,
+          onTap: () => _open(1),
+        ),
+      ]);
 }
 
 class _Banner extends StatelessWidget {
@@ -264,11 +415,13 @@ class _Thumb extends StatefulWidget {
   final String asset;
   final Color accent;
   final VoidCallback onTap;
+  final double? width; // null = fill the parent
   const _Thumb(
       {required this.t,
       required this.asset,
       required this.accent,
-      required this.onTap});
+      required this.onTap,
+      this.width});
 
   @override
   State<_Thumb> createState() => _ThumbState();
@@ -286,7 +439,7 @@ class _ThumbState extends State<_Thumb> {
           onTap: widget.onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
-            width: 190 * 414 / 868,
+            width: widget.width,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               border: Border.all(

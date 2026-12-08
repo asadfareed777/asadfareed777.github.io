@@ -23,6 +23,7 @@ flutter:
   assets:
     - assets/images/
     - assets/images/pma/
+    - assets/images/projects/sentinel/
     - assets/images/projects/larchpurse/
     - assets/images/projects/cobaltdusk/
     - assets/images/projects/tiffinwing/

@@ -488,6 +488,13 @@ const projectsDisclaimer =
 //  Images live in assets/images/projects/<slug>/ : banner.webp + one .webp
 //  per screen. Add a new app by adding a folder there, listing it in
 //  pubspec.yaml and adding an entry below.
+class AgentInfo {
+  final String name;
+  final bool live; // false = planned
+  final String detail;
+  const AgentInfo(this.name, this.live, this.detail);
+}
+
 class PersonalProject {
   final String name;
   final String slug; // folder under assets/images/projects/
@@ -498,8 +505,14 @@ class PersonalProject {
   final List<String> features;
   final List<String> tags;
   final List<String> screens; // file names without .webp
-  final String repo;
+  final String? repo; // null = source not shown
+  final String? demoUrl; // shown when there is no repo link
   final Color color;
+  final bool featured; // full-width card shown first
+  final String? platformLabel; // overrides the Android/Flutter chip
+  final IconData? platformIcon;
+  final double thumbAspect; // screen thumbnails: width / height
+  final List<AgentInfo> agents;
   const PersonalProject({
     required this.name,
     required this.slug,
@@ -510,8 +523,14 @@ class PersonalProject {
     required this.features,
     required this.tags,
     required this.screens,
-    required this.repo,
+    this.repo,
+    this.demoUrl,
     required this.color,
+    this.featured = false,
+    this.platformLabel,
+    this.platformIcon,
+    this.thumbAspect = 414 / 868,
+    this.agents = const [],
   });
 
   String get banner => 'assets/images/projects/$slug/banner.webp';
@@ -520,6 +539,59 @@ class PersonalProject {
 }
 
 const personalProjects = <PersonalProject>[
+  PersonalProject(
+    name: 'Sentinel MDM',
+    slug: 'sentinel',
+    category: 'Enterprise · Mobile Device Management',
+    flutter: false,
+    platformLabel: 'ANDROID AGENT · SPRING BOOT SERVER',
+    platformIcon: Icons.admin_panel_settings_outlined,
+    headline: 'Enroll, monitor and control every device from one panel.',
+    summary:
+        'A self-hosted Mobile Device Management platform: a Java Spring Boot '
+        'server with a web admin panel, and an always-on Android agent that '
+        'receives commands in real time over its own WebSocket push channel, '
+        'with no Google FCM dependency. It works fully air-gapped, and every '
+        'command is gated by what the device allows (device admin, device '
+        'owner or root).',
+    features: [
+      'QR enrollment and device-owner provisioning',
+      'Real-time commands over WebSocket, with HTTP fallback and queued delivery on reconnect',
+      'Versioned configurations: silent app install, update and remove, auto-update to latest or pin a version',
+      'Kiosk mode, block apps and settings, manage app permissions',
+      'Live screen mirroring and remote tap, swipe, key and text input, with or without root',
+      'Remote lock, reboot and factory reset; audited remote shell and ADB over network on rooted devices',
+      'Fresh GPS location and history; battery, storage and network history; photo reports; contacts; agent logs',
+      'On-device URL filtering and ad blocking through a local DNS VPN, no root needed',
+      'Dashboard with charts and notifications, groups, CSV import/export and PDF reports',
+      'Admin roles with TOTP 2FA, audit log, lockout after failed logins and a third-party diagnostics API',
+    ],
+    tags: [
+      'Java 21',
+      'Spring Boot',
+      'Kotlin',
+      'Jetpack Compose',
+      'WebSockets',
+      'Device Owner API',
+      'VpnService',
+      'MediaProjection',
+      'AccessibilityService',
+      'JWT + TOTP',
+    ],
+    screens: ['architecture', 'capabilities', 'features', 'agent'],
+    thumbAspect: 16 / 9,
+    agents: [
+      AgentInfo('Android agent', true,
+          'Kotlin + Compose. Always-on foreground service that restarts on boot, update and task removal, with a WorkManager watchdog. Executes commands and policies and reports telemetry.'),
+      AgentInfo('Windows agent', false,
+          'Windows service on the same WebSocket protocol. Data model and capability gating are already in place.'),
+      AgentInfo('iOS', false, 'Planned through the Apple MDM protocol.'),
+    ],
+    demoUrl:
+        'mailto:asadfareed047@gmail.com?subject=Sentinel%20MDM%20demo',
+    color: Color(0xFF5C7CFF),
+    featured: true,
+  ),
   PersonalProject(
     name: 'Larchpurse',
     slug: 'larchpurse',
