@@ -67,6 +67,7 @@ class _HomePageState extends State<HomePage> {
     'Experience',
     'Projects',
     'Personal Projects',
+    'AI',
     'Education',
     'Contact',
   ];
@@ -120,21 +121,22 @@ class _HomePageState extends State<HomePage> {
             KeyedSubtree(
               key: _keys[0],
               child: HeroSection(
-                  t: t, onProjects: () => _goTo(4), onContact: () => _goTo(7)),
+                  t: t, onProjects: () => _goTo(4), onContact: () => _goTo(8)),
             ),
             KeyedSubtree(key: _keys[1], child: AboutSection(t: t)),
             KeyedSubtree(key: _keys[2], child: SkillsSection(t: t)),
             KeyedSubtree(key: _keys[3], child: ExperienceSection(t: t)),
             KeyedSubtree(key: _keys[4], child: ProjectsSection(t: t)),
             KeyedSubtree(key: _keys[5], child: PersonalProjectsSection(t: t)),
+            KeyedSubtree(key: _keys[6], child: AiSection(t: t)),
             KeyedSubtree(
-              key: _keys[6],
+              key: _keys[7],
               child: Column(children: [
                 EducationSection(t: t),
                 TrainingSection(t: t),
               ]),
             ),
-            KeyedSubtree(key: _keys[7], child: ContactSection(t: t)),
+            KeyedSubtree(key: _keys[8], child: ContactSection(t: t)),
           ]),
         ),
         Positioned(

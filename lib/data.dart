@@ -708,6 +708,54 @@ const personalProjects = <PersonalProject>[
   ),
 ];
 
+// ── AI & Machine Learning ───────────────────────────────────────────────────
+const aiProjects = <PersonalProject>[
+  PersonalProject(
+    name: 'Facial Recognition & Anti-Spoofing',
+    slug: 'facial',
+    category: 'AI · Computer Vision',
+    flutter: false,
+    platformLabel: 'ON-DEVICE AI · ANDROID',
+    platformIcon: Icons.face_retouching_natural,
+    headline: 'Recognise faces and catch spoofs, fully offline.',
+    summary:
+        'An Android facial recognition SDK and app that enrols, recognises '
+        'and verifies people in real time on ordinary phones. It combines ML '
+        'Kit face detection, a FaceNet-512 embedding model and a two-model '
+        'anti-spoofing check on TensorFlow Lite, with no cloud and no IR or '
+        'depth sensor.',
+    features: [
+      'Real-time face detection with ML Kit: landmarks, head pose, eye-open and smile probability',
+      'FaceNet-512 embeddings on TensorFlow Lite, matched by cosine similarity and Euclidean distance',
+      'Liveness check: two anti-spoofing models on different crop scales, fused into one score',
+      'Every match is checked for photo and screen replay spoofs before it is accepted',
+      'Guided five-pose enrolment (center, left, right, up, down) from head angles, with a still-pose timer',
+      'Quality gate rejects closed eyes and smiling captures, and blocks duplicate names and already enrolled faces',
+      'Models ship encrypted inside a reusable Android library and are decrypted in native C++ code at runtime',
+      'Enrolled faces stored locally with Room; face data never leaves the device',
+      'CameraX with front and back lens switching, built with MVVM, Hilt and coroutines',
+    ],
+    tags: [
+      'Kotlin',
+      'TensorFlow Lite',
+      'ML Kit',
+      'CameraX',
+      'OpenCV',
+      'FaceNet-512',
+      'Anti-Spoofing',
+      'JNI / C++',
+      'Room',
+      'Hilt',
+    ],
+    screens: ['pipeline', 'enrolment', 'antispoof', 'privacy'],
+    thumbAspect: 16 / 9,
+    demoUrl:
+        'mailto:asadfareed047@gmail.com?subject=Facial%20recognition%20demo',
+    color: Color(0xFFA78BFA),
+    featured: true,
+  ),
+];
+
 // ── Education ───────────────────────────────────────────────────────────────
 class Edu {
   final String degree;

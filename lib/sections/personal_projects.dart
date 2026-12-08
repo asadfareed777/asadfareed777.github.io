@@ -50,6 +50,29 @@ class PersonalProjectsSection extends StatelessWidget {
   }
 }
 
+class AiSection extends StatelessWidget {
+  final AppTheme t;
+  const AiSection({super.key, required this.t});
+
+  @override
+  Widget build(BuildContext context) => Section(
+        t: t,
+        alt: true,
+        title: 'AI & Machine Learning',
+        subtitle: 'On-device computer vision and machine learning on Android',
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < d.aiProjects.length; i++) ...[
+                if (i > 0) const SizedBox(height: 24),
+                Reveal(
+                    child: _PersonalCard(
+                        t: t, p: d.aiProjects[i], wideAllowed: true)),
+              ],
+            ]),
+      );
+}
+
 class _PersonalCard extends StatefulWidget {
   final AppTheme t;
   final d.PersonalProject p;
