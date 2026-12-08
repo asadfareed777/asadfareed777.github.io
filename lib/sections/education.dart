@@ -46,9 +46,7 @@ class TrainingSection extends StatelessWidget {
       subtitle: 'Professional training, certifications and recognition',
       child: LayoutBuilder(builder: (context, c) {
         final cols = c.maxWidth >= 900 ? 3 : (c.maxWidth >= 600 ? 2 : 1);
-        return EqualGrid(columns: cols, children: [
-          for (final c in d.certifications)
-            Reveal(
+        Widget cert(d.Cert c) => Reveal(
               child: _Card(
                 t: t,
                 icon: Icons.verified_outlined,
@@ -59,15 +57,25 @@ class TrainingSection extends StatelessWidget {
                     ? null
                     : () => _showCert(context, c.image!, c.title),
               ),
-            ),
-          for (final a in d.awards)
-            Reveal(
+            );
+        Widget award(d.Award a) => Reveal(
               child: _Card(
-                  t: t,
-                  icon: Icons.emoji_events_outlined,
-                  title: 'Award',
-                  subtitle: a),
-            ),
+                t: t,
+                icon: Icons.emoji_events_outlined,
+                title: a.title,
+                subtitle: a.subtitle,
+                trailing: a.image != null ? 'Tap to view certificate' : null,
+                onTap: a.image == null
+                    ? null
+                    : () => _showCert(context, a.image!, a.title, pdf: a.pdf),
+              ),
+            );
+        // Items with a certificate image first (PCI DSS, then Tech Innovator), then the rest.
+        return EqualGrid(columns: cols, children: [
+          for (final c in d.certifications.where((c) => c.image != null)) cert(c),
+          for (final a in d.awards.where((a) => a.image != null)) award(a),
+          for (final c in d.certifications.where((c) => c.image == null)) cert(c),
+          for (final a in d.awards.where((a) => a.image == null)) award(a),
         ]);
       }),
     );
@@ -115,7 +123,8 @@ class _Card extends StatelessWidget {
       );
 }
 
-void _showCert(BuildContext context, String asset, String title) {
+void _showCert(BuildContext context, String asset, String title,
+    {String? pdf}) {
   showDialog<void>(
     context: context,
     builder: (_) => Dialog(
@@ -126,6 +135,19 @@ void _showCert(BuildContext context, String asset, String title) {
           maxScale: 4,
           child: Image.asset(asset, fit: BoxFit.contain),
         ),
+        if (pdf != null)
+          Positioned(
+            top: 4,
+            left: 4,
+            child: TextButton.icon(
+              onPressed: () =>
+                  openUrl(Uri.base.resolve('assets/$pdf').toString()),
+              icon: const Icon(Icons.picture_as_pdf_outlined,
+                  color: Colors.white),
+              label: const Text('Download PDF',
+                  style: TextStyle(color: Colors.white)),
+            ),
+          ),
         Positioned(
           top: 4,
           right: 4,

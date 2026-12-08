@@ -904,4 +904,18 @@ const certifications = <Cert>[
       image: 'assets/images/pci_dss_certificate.jpg'),
   Cert('Computer System Engineering (2013)', ''),
 ];
-const awards = <String>['Best Cultural Representative (2016)'];
+class Award {
+  final String title;
+  final String subtitle;
+  final String? image; // shown when the card is tapped
+  final String? pdf; // downloadable copy
+  const Award(this.title, this.subtitle, {this.image, this.pdf});
+}
+
+const awards = <Award>[
+  Award('Tech Innovator of the Year',
+      'Award · Software Engineering Team Awards, Punjab Information Technology Board',
+      image: 'assets/images/tech_innovator_certificate.jpg',
+      pdf: 'assets/certificates/tech_innovator_of_the_year.pdf'),
+  Award('Award', 'Best Cultural Representative (2016)'),
+];
